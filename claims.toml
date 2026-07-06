@@ -1,0 +1,51 @@
+# Every claim cotmc makes, each tied to the artifact that proves it.
+# Verify integrity with ./scripts/gate.sh; reproduce with ./reproduce.sh.
+
+[project]
+name = "cotmc"
+summary = "Whether forcing chain-of-thought helps or hurts multiple-choice accuracy, across two model sizes and two difficulty levels of ARC."
+language = "Python 3"
+license = "MIT"
+oracles = "exact letter match against the gold ARC answer key. Greedy decoding, temperature 0. No judge."
+
+[[claim]]
+id = "pre-registered-prediction"
+statement = "The prediction (CoT hurts multiple-choice accuracy by reasoning correct answers into wrong ones, more so on the small model) was written into the README before the full run. Its direction held and is significant when pooled; its pilot magnitude (a 10-22 point collapse on n=40) did not survive powering and is reported as noise."
+evidence = "README pre-registered prediction; bench_results/frontier.md."
+status = "verified"
+
+[[claim]]
+id = "cot-is-a-net-negative"
+statement = "CoT never improves accuracy on these MC tasks: the direct-minus-CoT delta is negative in all four model-by-difficulty cells (-0.020 to -0.055), and pooled across 800 paired items the exact McNemar is p=0.0051."
+evidence = "bench_results/frontier.md; tools/verify.py recomputes all four deltas and the pooled McNemar from raw JSONL and asserts significance."
+status = "verified"
+
+[[claim]]
+id = "asymmetric-flipping-mechanism"
+statement = "The mechanism is asymmetric flipping: across 800 items, reasoning turned 61 correct answers wrong (sabotage) and only 33 wrong answers right (rescue), and sabotage exceeds rescue in every one of the four cells."
+evidence = "bench_results/frontier.md flip matrices; tools/verify.py asserts sabotage > rescue in all four cells."
+status = "verified"
+
+[[claim]]
+id = "harm-scales-with-difficulty"
+statement = "The harm grows with question difficulty: the negative delta and the sabotage-to-rescue imbalance are larger on ARC-Challenge than ARC-Easy for both models, and largest for the small model on hard questions (0.5B/challenge, -0.055, 21:10)."
+evidence = "bench_results/frontier.md per-cell table."
+status = "verified"
+
+[[claim]]
+id = "power-honesty"
+statement = "No single n=200 cell reaches p<0.05; the claim rests on the unanimous direction (4/4 negative, 4/4 sabotage-heavy) and the pooled McNemar over the pre-specified 2x2 grid, both reported. The pilot's single-cell signal is explicitly called noise."
+evidence = "README pre-registered prediction and results; bench_results/frontier.md pooled row."
+status = "verified"
+
+[[claim]]
+id = "no-overclaim"
+statement = "Two sizes, one benchmark family, one prompt pair, greedy decoding. Not a claim about larger models, multi-step arithmetic (where CoT helps), or sampled self-consistency. The adversarial review is in REVIEW.md."
+evidence = "README limitations + falsifiers; REVIEW.md."
+status = "verified"
+
+[[claim]]
+id = "clean-build"
+statement = "ruff-clean, mypy --strict clean, 5 pytest tests pass, sources are pure ASCII, the independent verify passes, and no private operating-environment details are present."
+evidence = "scripts/gate.sh."
+status = "verified"
